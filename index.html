@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriPlan - Calendario Semanal de Comidas</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Menú lateral -->
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" id="closeSidebar">&times;</button>
+        <h3>Preferencias Alimenticias</h3>
+        <div class="preferences-form">
+            <div class="form-group">
+                <label for="diet-type">Tipo de dieta:</label>
+                <select id="diet-type">
+                    <option value="balanced">Equilibrada</option>
+                    <option value="vegetarian">Vegetariana</option>
+                    <option value="vegan">Vegana</option>
+                    <option value="keto">Keto</option>
+                    <option value="low-carb">Baja en carbohidratos</option>
+                    <option value="mediterranean">Mediterránea</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="allergies">Alergias o intolerancias:</label>
+                <input type="text" id="allergies" placeholder="Ej: nueces, lactosa">
+            </div>
+            <div class="form-group">
+                <label for="dislikes">Alimentos que no te gustan:</label>
+                <input type="text" id="dislikes" placeholder="Ej: brócoli, pescado">
+            </div>
+            <div class="form-group">
+                <label for="preferences">Alimentos favoritos:</label>
+                <input type="text" id="preferences" placeholder="Ej: pollo, pasta">
+            </div>
+            <div class="form-group">
+                <label for="calories">Calorías diarias objetivo:</label>
+                <input type="number" id="calories" placeholder="Ej: 2000">
+            </div>
+            <button id="save-preferences" class="btn-primary">Guardar Preferencias</button>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Hero Section Moderna -->
+        <section class="hero-modern">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1 class="hero-title">
+                            <span class="title-accent">Nutri</span>Plan
+                        </h1>
+                        <p class="hero-subtitle">Transforma tu alimentación con nuestro planificador semanal inteligente</p>
+                        <p class="hero-description">Crea planes de comidas personalizados, equilibrados y deliciosos que se adapten a tus objetivos de salud y estilo de vida.</p>
+                        <div class="hero-features">
+                            <div class="feature">
+                                <i class="fas fa-apple-alt"></i>
+                                <span>Comidas balanceadas</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Planificación semanal</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-heart"></i>
+                                <span>Recetas saludables</span>
+                            </div>
+                        </div>
+                        <button id="get-started" class="btn-hero">
+                            <span>Comenzar Ahora</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button id="view-profiles" class="btn-hero-secondary">
+        <span>Ver Perfiles Existentes</span>
+        <i class="fas fa-users"></i>
+    </button>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="food-cards">
+                            <div class="food-card card-1">
+                                <div class="food-image">
+                                    <i class="fas fa-seedling"></i>
+                                </div>
+                                <div class="food-info">
+                                    <h4>Desayunos Energéticos</h4>
+                                    <p>Comienza tu día con energía</p>
+                                </div>
+                            </div>
+                            <div class="food-card card-2">
+                                <div class="food-image">
+                                    <i class="fas fa-leaf"></i>
+                                </div>
+                                <div class="food-info">
+                                    <h4>Almuerzos Balanceados</h4>
+                                    <p>Nutrición para tu jornada</p>
+                                </div>
+                            </div>
+                            <div class="food-card card-3">
+                                <div class="food-image">
+                                    <i class="fas fa-carrot"></i>
+                                </div>
+                                <div class="food-info">
+                                    <h4>Cenas Ligeras</h4>
+                                    <p>Descansa con digestiones ligeras</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="floating-elements">
+                            <div class="floating-element element-1">
+                                <i class="fas fa-weight"></i>
+                            </div>
+                            <div class="floating-element element-2">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            <div class="floating-element element-3">
+                                <i class="fas fa-water"></i>
+                            </div>
+                            <div class="floating-element element-4">
+                                <i class="fas fa-bed"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-background">
+                <div class="bg-shape shape-1"></div>
+                <div class="bg-shape shape-2"></div>
+                <div class="bg-shape shape-3"></div>
+            </div>
+        </section>
+
+        <!-- Sección de Perfiles de Usuario -->
+        <section class="user-profiles hidden" id="userProfiles">
+            <div class="profiles-header">
+                <h2>Selecciona un Perfil</h2>
+                <button id="create-new-profile" class="btn-primary">Nuevo Perfil</button>
+            </div>
+            <div class="profiles-grid" id="profilesGrid">
+                <!-- Las cards de perfiles se generarán dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Formulario de datos personales -->
+        <section class="personal-data hidden" id="personalData">
+            <h2>Datos Personales</h2>
+            <form id="userForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Nombre:</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Edad:</label>
+                        <input type="number" id="age" required min="1" max="120">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="height">Estatura (cm):</label>
+                        <input type="number" id="height" required min="100" max="250">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Peso actual (kg):</label>
+                        <input type="number" id="weight" required min="30" max="300" step="0.1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="target-weight">Peso objetivo (kg):</label>
+                    <input type="number" id="target-weight" required min="30" max="300" step="0.1">
+                </div>
+                <button type="submit" class="btn-primary">Calcular y Continuar</button>
+            </form>
+            <div id="weight-result" class="result hidden">
+                <h3>Resultado:</h3>
+                <p id="weight-difference"></p>
+                <p id="calorie-recommendation"></p>
+            </div>
+        </section>
+
+        <!-- Calendario semanal -->
+        <section class="weekly-calendar hidden" id="weeklyCalendar">
+            <div class="calendar-header">
+                <h2>Calendario Semanal de Comidas</h2>
+                <div class="user-info">
+                    <span id="current-user-name"></span>
+                    <button id="switch-profile" class="btn-secondary">Cambiar Perfil</button>
+            <button id="logout" class="btn-secondary">Cerrar Sesión</button>
+                </div>
+                <div class="calendar-actions">
+                    <button id="openSidebar" class="btn-secondary">Preferencias</button>
+                    <button id="suggestMeals" class="btn-secondary">Sugerir Comidas</button>
+                    <button id="exportPdf" class="btn-primary">Exportar a PDF</button>
+                </div>
+            </div>
+            <div class="calendar" id="calendar">
+                <!-- Los días se generarán dinámicamente con JavaScript -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para agregar comidas -->
+    <div class="modal hidden" id="mealModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 id="modalTitle">Agregar Comida</h3>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="predefined">Comidas Predefinidas</button>
+                <button class="tab-btn" data-tab="custom">Crear Comida Personalizada</button>
+            </div>
+            
+            <!-- Pestaña de comidas predefinidas -->
+            <div id="predefined-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="meal-category">Categoría:</label>
+                    <select id="meal-category">
+                        <option value="desayunos">Desayunos</option>
+                        <option value="almuerzos">Almuerzos</option>
+                        <option value="meriendas">Meriendas</option>
+                        <option value="cenas">Cenas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="predefined-meals">Seleccionar Comida:</label>
+                    <select id="predefined-meals">
+                        <option value="">-- Selecciona una comida --</option>
+                    </select>
+                </div>
+                <div id="meal-preview" class="meal-preview hidden">
+                    <h4>Vista Previa:</h4>
+                    <div class="preview-content">
+                        <p><strong>Calorías:</strong> <span id="preview-calories">0</span></p>
+                        <p><strong>Ingredientes:</strong></p>
+                        <ul id="preview-ingredients"></ul>
+                    </div>
+                </div>
+                <button id="add-predefined-meal" class="btn-primary">Agregar Comida Seleccionada</button>
+            </div>
+            
+            <!-- Pestaña de comida personalizada -->
+            <div id="custom-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="meal-type">Tipo de comida:</label>
+                    <select id="meal-type">
+                        <option value="breakfast">Desayuno</option>
+                        <option value="lunch">Almuerzo</option>
+                        <option value="snack">Merienda</option>
+                        <option value="dinner">Cena</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="meal-name">Nombre de la comida:</label>
+                    <input type="text" id="meal-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="meal-description">Descripción:</label>
+                    <textarea id="meal-description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="meal-calories">Calorías totales:</label>
+                    <input type="number" id="meal-calories" min="0" required>
+                </div>
+                <button type="button" id="add-custom-meal" class="btn-primary">Agregar Comida Personalizada</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de detalles de comida -->
+    <div class="modal hidden" id="mealDetailModal">
+        <div class="modal-content large">
+            <span class="close" id="closeDetailModal">&times;</span>
+            <div id="mealDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal de advertencia de calorías -->
+    <div class="modal hidden" id="calorieWarningModal">
+        <div class="modal-content">
+            <span class="close" id="closeCalorieWarning">&times;</span>
+            <h3>⚠️ Advertencia de Calorías</h3>
+            <div class="warning-content">
+                <p>Esta comida tiene <strong><span id="warning-calories">0</span> calorías</strong>.</p>
+                <p>El total del día sería: <strong><span id="warning-total">0</span> calorías</strong></p>
+                <p>Esto excede tu objetivo diario recomendado.</p>
+                <div class="warning-actions">
+                    <button id="confirm-high-calorie" class="btn-secondary">Aceptar de Todas Formas</button>
+                    <button id="cancel-high-calorie" class="btn-primary">Modificar Comida</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para eliminar perfil -->
+    <div class="modal hidden" id="deleteProfileModal">
+        <div class="modal-content">
+            <span class="close" id="closeDeleteModal">&times;</span>
+            <h3>¿Eliminar Perfil?</h3>
+            <div class="warning-content">
+                <p>¿Estás seguro de que quieres eliminar el perfil de <strong id="profile-to-delete-name"></strong>?</p>
+                <p>Esta acción no se puede deshacer.</p>
+                <div class="warning-actions">
+                    <button id="confirm-delete-profile" class="btn-warning">Eliminar</button>
+                    <button id="cancel-delete-profile" class="btn-primary">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
+
+
+
+<!--Agregar :
+Indice de masa corporal
+Colaciones entre el desayuno y almuerzo
+entre almuerzo y merienda
+Postre a la noche despues de la cena
+-->
