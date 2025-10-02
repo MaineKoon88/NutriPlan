@@ -2069,14 +2069,31 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function loadUserProfiles() {
-        const savedProfiles = localStorage.getItem(USER_PROFILES_KEY);
-        if (savedProfiles) {
-            userProfiles = JSON.parse(savedProfiles);
+        try {
+            const savedProfiles = localStorage.getItem(USER_PROFILES_KEY);
+            if (savedProfiles) {
+                userProfiles = JSON.parse(savedProfiles);
+                console.log(`📁 Perfiles cargados: ${userProfiles.length}`);
+                
+                // Verificar integridad de los datos
+                userProfiles = userProfiles.filter(profile => 
+                    profile && profile.name && profile.id
+                );
+                
+                console.log(`📁 Perfiles válidos después de filtrar: ${userProfiles.length}`);
+            } else {
+                userProfiles = [];
+                console.log('📁 No hay perfiles guardados');
+            }
+        } catch (error) {
+            console.error('❌ Error cargando perfiles:', error);
+            userProfiles = [];
         }
     }
     
     function saveUserProfiles() {
         localStorage.setItem(USER_PROFILES_KEY, JSON.stringify(userProfiles));
+        console.log(`💾 Perfiles guardados: ${userProfiles.length}`);
     }
     
     function checkCurrentUser() {
@@ -2095,13 +2112,13 @@ document.addEventListener('DOMContentLoaded', function() {
         personalDataSection.classList.add('hidden');
         weeklyCalendarSection.classList.add('hidden');
         userProfilesSection.classList.add('hidden');
+        document.getElementById('profileResults').classList.add('hidden');
     }
     
     function setupEventListeners() {
         // Event Listeners para botones principales
         getStartedBtn.addEventListener('click', showPersonalData);
         document.getElementById('view-profiles').addEventListener('click', showUserProfiles);
-        userForm.addEventListener('submit', handleUserFormSubmit);
         openSidebarBtn.addEventListener('click', openSidebar);
         closeSidebarBtn.addEventListener('click', closeSidebar);
         suggestMealsBtn.addEventListener('click', suggestMeals);
@@ -2109,6 +2126,9 @@ document.addEventListener('DOMContentLoaded', function() {
         savePreferencesBtn.addEventListener('click', savePreferences);
         createNewProfileBtn.addEventListener('click', showPersonalData);
         switchProfileBtn.addEventListener('click', showUserProfiles);
+        
+        // NUEVO: Botón para volver al inicio desde perfiles
+        document.getElementById('back-to-home').addEventListener('click', showHero);
         
         // Botón de cerrar sesión
         document.getElementById('logout').addEventListener('click', function() {
@@ -2185,141 +2205,12 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('add-custom-meal').addEventListener('click', addCustomMeal);
     }
     
-    function handleUserFormSubmit(e) {
-        e.preventDefault();
-        createUserProfile();
-    }
-    
-    function createUserProfile() {
-        const name = document.getElementById('name').value.trim();
-        const age = parseInt(document.getElementById('age').value);
-        const height = parseFloat(document.getElementById('height').value);
-        const weight = parseFloat(document.getElementById('weight').value);
-        const targetWeight = parseFloat(document.getElementById('target-weight').value);
-        
-        if (!name) {
-            alert('Por favor, ingresa un nombre.');
-            return;
-        }
-        
-        // Validaciones básicas
-        if (weight <= 0 || targetWeight <= 0 || height <= 0 || age <= 0 || !name) {
-            alert('Por favor, ingresa valores válidos en todos los campos.');
-            return;
-        }
-        
-        // Verificar si el nombre ya existe
-        if (userProfiles.some(profile => profile.name.toLowerCase() === name.toLowerCase())) {
-            alert('Ya existe un perfil con ese nombre. Por favor, elige otro.');
-            return;
-        }
-        
-        const difference = targetWeight - weight;
-        let baseCalories = 10 * weight + 6.25 * height - 5 * age;
-        
-        if (difference > 0) {
-            baseCalories += 500;
-        } else if (difference < 0) {
-            baseCalories -= 500;
-        }
-        
-        baseCalories = Math.max(baseCalories, 1200);
-        
-        const newProfile = {
-            id: Date.now().toString(),
-            name: name,
-            age: age,
-            height: height,
-            weight: weight,
-            targetWeight: targetWeight,
-            calories: Math.round(baseCalories),
-            createdAt: new Date().toISOString(),
-            preferences: {
-                dietType: 'balanced',
-                allergies: '',
-                dislikes: '',
-                preferences: '',
-                calories: Math.round(baseCalories)
-            },
-            mealsData: {
-                monday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                tuesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                wednesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                thursday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                friday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                saturday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                sunday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], }
-            }
-        };
-        
-        userProfiles.push(newProfile);
-        saveUserProfiles();
-        
-        // Establecer como usuario actual
-        setCurrentUser(newProfile);
-        
-        showWeeklyCalendar();
-    }
-    
-    function setCurrentUser(profile) {
-        currentUser = profile;
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(profile));
-        loadUserData(profile.id);
-        showWeeklyCalendar();
-    }
-    
-    function loadUserData(userId) {
-        const profile = userProfiles.find(p => p.id === userId);
-        if (profile) {
-            currentUser = profile;
-            mealsData = profile.mealsData || {
-                monday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                tuesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                wednesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                thursday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                friday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                saturday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
-                sunday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], }
-            };
-            
-            // Cargar preferencias en el sidebar
-            document.getElementById('diet-type').value = profile.preferences.dietType || 'balanced';
-            document.getElementById('allergies').value = profile.preferences.allergies || '';
-            document.getElementById('dislikes').value = profile.preferences.dislikes || '';
-            document.getElementById('preferences').value = profile.preferences.preferences || '';
-            document.getElementById('calories').value = profile.preferences.calories || profile.calories;
-            
-            // Actualizar interfaz
-            currentUserName.textContent = profile.name;
-            renderMeals();
-        }
-    }
-    
-    function saveUserData() {
-        if (currentUser) {
-            const profileIndex = userProfiles.findIndex(p => p.id === currentUser.id);
-            if (profileIndex !== -1) {
-                userProfiles[profileIndex].mealsData = mealsData;
-                userProfiles[profileIndex].preferences = {
-                    dietType: document.getElementById('diet-type').value,
-                    allergies: document.getElementById('allergies').value,
-                    dislikes: document.getElementById('dislikes').value,
-                    preferences: document.getElementById('preferences').value,
-                    calories: document.getElementById('calories').value || currentUser.calories
-                };
-                saveUserProfiles();
-                
-                // Actualizar usuario actual
-                setCurrentUser(userProfiles[profileIndex]);
-            }
-        }
-    }
-    
     function showUserProfiles() {
         document.querySelector('.hero-modern').classList.add('hidden');
         personalDataSection.classList.add('hidden');
         weeklyCalendarSection.classList.add('hidden');
         userProfilesSection.classList.remove('hidden');
+        document.getElementById('profileResults').classList.add('hidden');
         
         renderUserProfiles();
     }
@@ -2330,6 +2221,7 @@ document.addEventListener('DOMContentLoaded', function() {
         userProfilesSection.classList.add('hidden');
         weeklyCalendarSection.classList.add('hidden');
         personalDataSection.classList.remove('hidden');
+        document.getElementById('profileResults').classList.add('hidden');
         
         // Limpiar formulario
         userForm.reset();
@@ -2341,6 +2233,7 @@ document.addEventListener('DOMContentLoaded', function() {
         userProfilesSection.classList.add('hidden');
         personalDataSection.classList.add('hidden');
         weeklyCalendarSection.classList.remove('hidden');
+        document.getElementById('profileResults').classList.add('hidden');
         
         // Actualizar nombre del usuario actual
         if (currentUser) {
@@ -2379,7 +2272,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="meals-list" id="${day.id}-breakfast"></div>
                     </div>
                     <div class="meal-section">
-                        <div class="meal-type">Colación <span class="total-calories" id="${day.id}-collation-calories"></span></div>
+                        <div class="meal-type">Colación Mañana <span class="total-calories" id="${day.id}-collation-calories"></span></div>
                         <div class="meals-list" id="${day.id}-collation"></div>
                     </div>
                     <div class="meal-section">
@@ -2387,7 +2280,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="meals-list" id="${day.id}-lunch"></div>
                     </div>
                     <div class="meal-section">
-                        <div class="meal-type">Colación <span class="total-calories" id="${day.id}-collation2-calories"></span></div>
+                        <div class="meal-type">Colación Tarde <span class="total-calories" id="${day.id}-collation2-calories"></span></div>
                         <div class="meals-list" id="${day.id}-collation2"></div>
                     </div>
                     <div class="meal-section">
@@ -2419,7 +2312,97 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         renderMeals();
+
+        addViewIMCButton();
     }
+
+    // Función para agregar botón "Ver mi IMC" al calendario
+function addViewIMCButton() {
+    console.log('🔘 Agregando botón Ver mi IMC al calendario...');
+    
+    const calendarActions = document.querySelector('.calendar-actions');
+    if (!calendarActions) {
+        console.error('❌ No se encontró calendar-actions');
+        return;
+    }
+
+    // Verificar si ya existe el botón
+    const existingButton = document.getElementById('viewIMCButton');
+    if (existingButton) return;
+
+    // Crear botón "Ver mi IMC"
+    const viewIMCButton = document.createElement('button');
+    viewIMCButton.id = 'viewIMCButton';
+    viewIMCButton.className = 'btn-secondary';
+    viewIMCButton.innerHTML = '<i class="fas fa-chart-line"></i> Ver mi IMC';
+    
+    // Agregar evento al botón
+    viewIMCButton.addEventListener('click', function() {
+        console.log('📊 Navegando a vista IMC...');
+        showIMCFromCalendar();
+    });
+
+    // Insertar después del botón "Preferencias"
+    calendarActions.insertBefore(viewIMCButton, calendarActions.children[1]);
+    
+    console.log('✅ Botón "Ver mi IMC" agregado al calendario');
+}
+
+// Función para mostrar IMC desde el calendario
+function showIMCFromCalendar() {
+    console.log('🔄 Mostrando IMC desde calendario...');
+    
+    // Ocultar calendario
+    document.getElementById('weeklyCalendar').classList.add('hidden');
+    
+    // Mostrar perfil de IMC
+    const profileResults = document.getElementById('profileResults');
+    if (profileResults) {
+        profileResults.classList.remove('hidden');
+        
+        // Cargar datos del usuario actual
+        const currentUser = JSON.parse(localStorage.getItem('nutriplan_current_user') || '{}');
+        if (currentUser && currentUser.imcData) {
+            console.log('📋 Cargando datos IMC del usuario actual:', currentUser.name);
+            
+            // Actualizar la interfaz con los datos guardados
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-age').textContent = `${currentUser.age} años`;
+            document.getElementById('profile-height').textContent = `${currentUser.height} cm`;
+            document.getElementById('profile-weight').textContent = `${currentUser.weight} kg`;
+            
+            document.getElementById('bmi-value').textContent = currentUser.imcData.bmi;
+            document.getElementById('bmi-category').textContent = currentUser.imcData.bmiCategory;
+            document.getElementById('bmi-category').className = `bmi-category bmi-${currentUser.imcData.bmiCategory.toLowerCase().replace(' ', '-')}`;
+            
+            document.getElementById('ideal-weight').textContent = currentUser.imcData.idealWeight.recommended;
+            document.getElementById('weight-range').textContent = `Rango saludable: ${currentUser.imcData.idealWeight.min} - ${currentUser.imcData.idealWeight.max} kg`;
+            document.getElementById('current-weight-display').textContent = `${currentUser.weight} kg`;
+            document.getElementById('target-weight-display').textContent = `${currentUser.targetWeight} kg`;
+            
+            document.getElementById('daily-calories').textContent = currentUser.calories.toLocaleString();
+            
+            // Posicionar marcador de IMC
+            const bmiMarker = document.getElementById('bmi-marker');
+            if (bmiMarker && currentUser.imcData.bmi) {
+                // Usar la función del archivo imc.js si está disponible
+                if (typeof calculateExactBMIPosition === 'function') {
+                    const position = calculateExactBMIPosition(currentUser.imcData.bmi);
+                    bmiMarker.style.left = `${position}%`;
+                    console.log(`📍 Marcador IMC posicionado en: ${position}%`);
+                } else {
+                    // Fallback si la función no está disponible
+                    bmiMarker.style.left = '50%';
+                }
+            }
+        }
+        
+        // Scroll a la sección
+        setTimeout(() => {
+            profileResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+}
     
     function loadPredefinedMeals() {
         const category = document.getElementById('meal-category').value;
@@ -2489,7 +2472,8 @@ document.addEventListener('DOMContentLoaded', function() {
             calories: receta.valoresNutricionales.calorias,
             recetaId: receta.id,
             category: category,
-            highCalorie: false
+            highCalorie: false,
+            completed: false
         };
         
         // Determinar el tipo de comida basado en la categoría
@@ -2529,7 +2513,8 @@ document.addEventListener('DOMContentLoaded', function() {
             description: mealDescription,
             calories: mealCalories,
             custom: true,
-            highCalorie: false
+            highCalorie: false,
+            completed: false
         };
         
         // Verificar límite de calorías
@@ -2632,18 +2617,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 mealsData[day][mealType].forEach((meal, index) => {
                     const mealItem = document.createElement('div');
-                    mealItem.className = `meal-item ${meal.highCalorie ? 'high-calorie' : ''}`;
+                    mealItem.className = `meal-item ${meal.highCalorie ? 'high-calorie' : ''} ${meal.completed ? 'completed' : ''}`;
                     
                     let warningBadge = '';
                     if (meal.highCalorie) {
                         warningBadge = '<span class="calorie-warning">ALTA EN CALORÍAS</span>';
                     }
                     
+                    let completionBadge = '';
+                    if (meal.completed) {
+                        completionBadge = '<span class="calorie-warning" style="background-color: var(--accent-color);">✓ COMPLETADA</span>';
+                    }
+                    
                     mealItem.innerHTML = `
                         <div class="meal-info">
-                            <h4>${meal.name} ${warningBadge}</h4>
+                            <h4>${meal.name} ${warningBadge} ${completionBadge}</h4>
                             <p>${meal.description}</p>
                             ${meal.calories > 0 ? `<div class="meal-calories">${meal.calories} cal</div>` : ''}
+                            <div class="completion-buttons">
+                                <button class="completion-btn ${meal.completed ? 'completed' : 'not-completed'}" 
+                                        data-day="${day}" data-meal-type="${mealType}" data-index="${index}">
+                                    ${meal.completed ? '✓ Completada' : '✗ Pendiente'}
+                                </button>
+                            </div>
                         </div>
                         <div class="meal-actions">
                             <button class="view-details-btn" data-day="${day}" data-meal-type="${mealType}" data-index="${index}" title="Ver detalles">👁️</button>
@@ -2686,6 +2682,48 @@ document.addEventListener('DOMContentLoaded', function() {
                 showMealDetails(day, mealType, index);
             });
         });
+        
+        // Event listeners para botones de cumplimiento
+        document.querySelectorAll('.completion-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const day = this.getAttribute('data-day');
+                const mealType = this.getAttribute('data-meal-type');
+                const index = parseInt(this.getAttribute('data-index'));
+                
+                toggleMealCompletion(day, mealType, index);
+            });
+        });
+    }
+    
+    function toggleMealCompletion(day, mealType, index) {
+        if (mealsData[day] && mealsData[day][mealType] && mealsData[day][mealType][index]) {
+            const meal = mealsData[day][mealType][index];
+            meal.completed = !meal.completed;
+            
+            saveMealsData();
+            renderMeals();
+            
+            // Actualizar progreso semanal
+            updateWeeklyProgress();
+        }
+    }
+    
+    function updateWeeklyProgress() {
+        let totalMeals = 0;
+        let completedMeals = 0;
+        
+        Object.keys(mealsData).forEach(day => {
+            Object.keys(mealsData[day]).forEach(mealType => {
+                totalMeals += mealsData[day][mealType].length;
+                completedMeals += mealsData[day][mealType].filter(meal => meal.completed).length;
+            });
+        });
+        
+        const completionRate = totalMeals > 0 ? Math.round((completedMeals / totalMeals) * 100) : 0;
+        
+        console.log(`📊 Progreso semanal: ${completedMeals}/${totalMeals} comidas (${completionRate}%)`);
+        
+        // Aquí podrías actualizar una barra de progreso en la interfaz si la agregas
     }
     
     function showMealDetails(day, mealType, index) {
@@ -2800,12 +2838,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function getCategoriaFromMealType(mealType) {
         const mapping = {
             'breakfast': 'desayunos',
-            'colaciones': 'collation',
+            'collation': 'colaciones',
             'lunch': 'almuerzos',
+            'collation2': 'colaciones2',
             'snack': 'meriendas',
-            'colaciones2': 'collation2',
             'dinner': 'cenas',
-            'postres': 'dessert'
+            'dessert': 'postres'
         };
         return mapping[mealType] || 'desayunos';
     }
@@ -2985,7 +3023,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: desayunos[desayunoIndex].descripcion,
                 calories: desayunos[desayunoIndex].valoresNutricionales.calorias,
                 recetaId: desayunos[desayunoIndex].id,
-                category: 'desayunos'
+                category: 'desayunos',
+                completed: false
             });
 
             weeklyPlan[day].collation.push({
@@ -2993,7 +3032,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: colaciones[colacionIndex].descripcion,
                 calories: colaciones[colacionIndex].valoresNutricionales.calorias,
                 recetaId: colaciones[colacionIndex].id,
-                category: 'colaciones'
+                category: 'colaciones',
+                completed: false
             });
             
 
@@ -3002,7 +3042,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: almuerzos[almuerzoIndex].descripcion,
                 calories: almuerzos[almuerzoIndex].valoresNutricionales.calorias,
                 recetaId: almuerzos[almuerzoIndex].id,
-                category: 'almuerzos'
+                category: 'almuerzos',
+                completed: false
             });
 
             weeklyPlan[day].snack.push({
@@ -3010,7 +3051,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: meriendas[meriendaIndex].descripcion,
                 calories: meriendas[meriendaIndex].valoresNutricionales.calorias,
                 recetaId: meriendas[meriendaIndex].id,
-                category: 'meriendas'
+                category: 'meriendas',
+                completed: false
             });
 
             weeklyPlan[day].collation2.push({
@@ -3018,7 +3060,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: colaciones2[colacion2Index].descripcion,
                 calories: colaciones2[colacion2Index].valoresNutricionales.calorias,
                 recetaId: colaciones2[colacion2Index].id,
-                category: 'colaciones2'
+                category: 'colaciones2',
+                completed: false
             });
 
             weeklyPlan[day].dinner.push({
@@ -3026,7 +3069,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: cenas[cenaIndex].descripcion,
                 calories: cenas[cenaIndex].valoresNutricionales.calorias,
                 recetaId: cenas[cenaIndex].id,
-                category: 'cenas'
+                category: 'cenas',
+                completed: false
             });
 
             weeklyPlan[day].dessert.push({
@@ -3034,7 +3078,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 description: postres[postreIndex].descripcion,
                 calories: postres[postreIndex].valoresNutricionales.calorias,
                 recetaId: postres[postreIndex].id,
-                category: 'postres'
+                category: 'postres',
+                completed: false
             });
         });
 
@@ -3090,10 +3135,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
         const mealTypes = {
             breakfast: 'Desayuno',
-            collation: 'Colacion',
+            collation: 'Colacion Mañana',
             lunch: 'Almuerzo',
+            collation2: 'Colacion Tarde',
             snack: 'Merienda',
-            collation2: 'Colacion2',
             dinner: 'Cena',
             dessert: 'Postre'
         };
@@ -3148,6 +3193,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (meal.highCalorie) {
                             mealText += ' ⚠️';
                         }
+                        if (meal.completed) {
+                            mealText += ' ✓';
+                        }
                         
                         doc.text(mealText, 30, yPosition);
                         yPosition += 4;
@@ -3199,29 +3247,41 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Funciones para gestión de perfiles
-    function renderUserProfiles() {
-        profilesGrid.innerHTML = '';
+    // Funciones para gestión de perfiles
+function renderUserProfiles() {
+    console.log('🔄 Renderizando perfiles...');
+    profilesGrid.innerHTML = '';
+    
+    // Recargar perfiles para asegurar que tenemos los más recientes
+    loadUserProfiles();
+    
+    if (userProfiles.length === 0) {
+        profilesGrid.innerHTML = `
+            <div class="empty-profiles">
+                <h3>No hay perfiles creados</h3>
+                <p>Crea tu primer perfil para comenzar a planificar tus comidas</p>
+                <button id="create-first-profile" class="btn-primary" style="margin-top: 20px;">
+                    Crear Primer Perfil
+                </button>
+            </div>
+        `;
         
-        if (userProfiles.length === 0) {
-            profilesGrid.innerHTML = `
-                <div class="empty-profiles">
-                    <h3>No hay perfiles creados</h3>
-                    <p>Crea tu primer perfil para comenzar a planificar tus comidas</p>
+        // Event listener para el botón de crear primer perfil
+        document.getElementById('create-first-profile').addEventListener('click', showPersonalData);
+        return;
+    }
+    
+    userProfiles.forEach((profile, index) => {
+        const profileCard = document.createElement('div');
+        profileCard.className = 'profile-card';
+        profileCard.innerHTML = `
+            <div class="profile-header">
+                <h3 class="profile-name">${profile.name}</h3>
+                <div class="profile-actions">
+                    <button class="delete-profile-btn" data-profile-id="${profile.id}" title="Eliminar perfil">×</button>
                 </div>
-            `;
-            return;
-        }
-        
-        userProfiles.forEach(profile => {
-            const profileCard = document.createElement('div');
-            profileCard.className = 'profile-card';
-            profileCard.innerHTML = `
-                <div class="profile-header">
-                    <h3 class="profile-name">${profile.name}</h3>
-                    <div class="profile-actions">
-                        <button class="delete-profile-btn" data-profile-id="${profile.id}" title="Eliminar perfil">×</button>
-                    </div>
-                </div>
+            </div>
+            <div class="profile-body">
                 <div class="profile-info">
                     <div class="profile-detail">
                         <span class="profile-label">Edad:</span>
@@ -3246,32 +3306,67 @@ document.addEventListener('DOMContentLoaded', function() {
                 <button class="select-profile-btn" data-profile-id="${profile.id}">
                     Seleccionar Perfil
                 </button>
-            `;
+            </div>
+        `;
+        
+        profilesGrid.appendChild(profileCard);
+    });
+    
+    // Event listeners para los botones de las cards
+    document.querySelectorAll('.select-profile-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const profileId = this.getAttribute('data-profile-id');
+            const profile = userProfiles.find(p => p.id === profileId);
+            if (profile) {
+                setCurrentUser(profile);
+                showWeeklyCalendar();
+            }
+        });
+    });
+    
+    document.querySelectorAll('.delete-profile-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const profileId = this.getAttribute('data-profile-id');
+            const profile = userProfiles.find(p => p.id === profileId);
+            if (profile) {
+                showDeleteProfileModal(profile);
+            }
+        });
+    });
+}
+    
+    function setCurrentUser(profile) {
+        currentUser = profile;
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(profile));
+        loadUserData(profile.id);
+        showWeeklyCalendar();
+    }
+    
+    function loadUserData(userId) {
+        const profile = userProfiles.find(p => p.id === userId);
+        if (profile) {
+            currentUser = profile;
+            mealsData = profile.mealsData || {
+                monday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                tuesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                wednesday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                thursday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                friday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                saturday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], },
+                sunday: { breakfast: [], collation: [], lunch: [], collation2: [], snack: [], dinner: [], dessert: [], }
+            };
             
-            profilesGrid.appendChild(profileCard);
-        });
-        
-        // Event listeners para los botones de las cards
-        document.querySelectorAll('.select-profile-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const profileId = this.getAttribute('data-profile-id');
-                const profile = userProfiles.find(p => p.id === profileId);
-                if (profile) {
-                    setCurrentUser(profile);
-                    showWeeklyCalendar();
-                }
-            });
-        });
-        
-        document.querySelectorAll('.delete-profile-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const profileId = this.getAttribute('data-profile-id');
-                const profile = userProfiles.find(p => p.id === profileId);
-                if (profile) {
-                    showDeleteProfileModal(profile);
-                }
-            });
-        });
+            // Cargar preferencias en el sidebar
+            document.getElementById('diet-type').value = profile.preferences.dietType || 'balanced';
+            document.getElementById('allergies').value = profile.preferences.allergies || '';
+            document.getElementById('dislikes').value = profile.preferences.dislikes || '';
+            document.getElementById('preferences').value = profile.preferences.preferences || '';
+            document.getElementById('calories').value = profile.preferences.calories || profile.calories;
+            
+            // Actualizar interfaz
+            currentUserName.textContent = profile.name;
+            renderMeals();
+        }
     }
     
     function showDeleteProfileModal(profile) {
@@ -3304,4 +3399,18 @@ document.addEventListener('DOMContentLoaded', function() {
             showUserProfiles();
         }
     }
+
+    // Función para sincronizar perfiles entre diferentes partes de la aplicación
+    function syncUserProfiles() {
+        console.log('🔄 Sincronizando perfiles...');
+        loadUserProfiles();
+        
+        // Si estamos en la sección de perfiles, actualizar la vista
+        if (!document.getElementById('userProfiles').classList.contains('hidden')) {
+            renderUserProfiles();
+        }
+    }
+
+    // Llamar a la sincronización periódicamente
+    setInterval(syncUserProfiles, 2000);
 });

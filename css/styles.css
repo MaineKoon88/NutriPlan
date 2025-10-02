@@ -1098,3 +1098,621 @@ h2 {
     color: white;
     transform: translateY(-2px);
 }
+
+/* Estilos para los nuevos elementos */
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+/* Estilos para los resultados */
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.result-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border-left: 4px solid #007bff;
+}
+
+.result-card h4 {
+    margin: 0 0 10px 0;
+    color: #333;
+    font-size: 16px;
+}
+
+.bmi-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.ideal-weight, .daily-calories {
+    font-size: 20px;
+    font-weight: bold;
+    color: #28a745;
+    margin: 5px 0;
+}
+
+.bmi-category, .weight-range, .calorie-goal {
+    font-size: 14px;
+    color: #666;
+    margin: 5px 0;
+}
+
+/* Barra de progreso del IMC */
+.progress-section {
+    margin-top: 30px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #007bff;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+}
+
+.bmi-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666;
+}
+
+/* Colores para las categorías de IMC */
+.bmi-underweight { color: #ffc107; }
+.bmi-normal { color: #28a745; }
+.bmi-overweight { color: #fd7e14; }
+.bmi-obese { color: #dc3545; }
+
+.hidden {
+    display: none;
+}
+
+/* Estilos para la ventana de perfil */
+.profile-results {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin: 20px 0;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 20px;
+}
+
+.profile-header h2 {
+    color: #2c3e50;
+    margin: 0;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+/* Tarjetas de información */
+.user-info-card, .analysis-card, .progress-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-left: 5px solid #3498db;
+}
+
+.user-info-card h3, .analysis-section h3, .progress-section h3 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 1.4em;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.info-value {
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+/* Análisis de IMC */
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.analysis-card {
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.analysis-card:hover {
+    transform: translateY(-5px);
+}
+
+.bmi-card { border-left-color: #e74c3c; }
+.ideal-weight-card { border-left-color: #27ae60; }
+.calories-card { border-left-color: #f39c12; }
+
+.bmi-number, .weight-number, .calories-number {
+    font-size: 2.5em;
+    font-weight: bold;
+    display: block;
+    margin: 10px 0;
+}
+
+.bmi-number { color: #e74c3c; }
+.weight-number { color: #27ae60; }
+.calories-number { color: #f39c12; }
+
+.bmi-category {
+    display: block;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.bmi-description, .weight-range, .calorie-description {
+    color: #6c757d;
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+
+.weight-comparison {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Progreso */
+.progress-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.progress-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.progress-label {
+    color: #495057;
+}
+
+.progress-value {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* Escala de IMC */
+.bmi-scale {
+    margin-top: 25px;
+}
+
+.scale-bar {
+    display: flex;
+    height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 15px 0;
+    position: relative;
+}
+
+.scale-segment {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8em;
+    font-weight: 600;
+    text-align: center;
+}
+
+.underweight { background: #ffc107; }
+.normal { background: #28a745; }
+.overweight { background: #fd7e14; }
+.obese { background: #dc3545; }
+
+.current-bmi-marker {
+    position: relative;
+    height: 50px;
+    margin-top: 10px;
+}
+
+.bmi-marker {
+    position: absolute;
+    width: 4px;
+    height: 30px;
+    background: #2c3e50;
+    top: 0;
+    transform: translateX(-50%);
+}
+
+.bmi-marker::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #2c3e50;
+}
+
+/* Acciones */
+.actions-section {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.btn-primary {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+}
+
+/* Estados de IMC */
+.bmi-underweight { color: #ffc107; }
+.bmi-normal { color: #28a745; }
+.bmi-overweight { color: #fd7e14; }
+.bmi-obese { color: #dc3545; }
+
+.hidden {
+    display: none;
+}
+
+/* Botones de cumplimiento */
+.completion-buttons {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.completion-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.completion-btn.completed {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.completion-btn.not-completed {
+    background-color: var(--warning-color);
+    color: white;
+}
+
+.completion-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Indicador de progreso semanal */
+.weekly-progress {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: var(--border-radius);
+    margin-bottom: 20px;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.progress-stat {
+    text-align: center;
+    padding: 10px;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+}
+
+.progress-stat .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.progress-stat .stat-label {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Estilos para el header de perfiles */
+.profiles-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.profiles-header h2 {
+    margin: 0;
+    flex: 1;
+}
+
+.profiles-header-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Asegurar que los botones se vean bien en móviles */
+@media (max-width: 768px) {
+    .profiles-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .profiles-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .profiles-header h2 {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* ===== ESTILOS PARA CARDS DE PERFILES MEJORADOS ===== */
+
+/* Estilos para las cards de perfiles con colores alternados */
+.profile-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 0;
+    transition: var(--transition);
+    border-left: 4px solid var(--primary-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Header de la card con color fijo */
+.profile-header {
+    background-color: #101828;
+    color: white;
+    padding: 20px 25px;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.profile-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.delete-profile-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.delete-profile-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Cuerpo de la card con colores alternados */
+.profile-body {
+    padding: 25px;
+    transition: transform 0.3s ease;
+}
+
+/* Colores sólidos alternados para el cuerpo de las cards */
+.profile-card:nth-child(7n+1) .profile-body { background-color: #F7CB15; }
+.profile-card:nth-child(7n+2) .profile-body { background-color: #D5F2E3; }
+.profile-card:nth-child(7n+3) .profile-body { background-color: #73BA9B; }
+.profile-card:nth-child(7n+4) .profile-body { background-color: #003E1F; }
+.profile-card:nth-child(7n+5) .profile-body { background-color: #01110A; }
+.profile-card:nth-child(7n+6) .profile-body { background-color: #E0F2F1; }
+.profile-card:nth-child(7n+7) .profile-body { background-color: #FFF8E1; }
+
+/* Efecto hover para el cuerpo */
+.profile-card:hover .profile-body {
+    transform: scale(1.02);
+}
+
+/* Información del perfil */
+.profile-info {
+    margin-bottom: 20px;
+}
+
+.profile-detail {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.profile-label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.profile-value {
+    color: #666;
+}
+
+.profile-calories {
+    background: var(--primary-color);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 10px;
+    display: inline-block;
+    width: 100%;
+}
+
+.select-profile-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    margin-top: 10px;
+}
+
+.select-profile-btn:hover {
+    background-color: #6bbd1a;
+    transform: translateY(-2px);
+}
+
+/* Estados vacíos */
+.empty-profiles {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+    grid-column: 1 / -1;
+}
+
+.empty-profiles h3 {
+    margin-bottom: 10px;
+    color: var(--dark-color);
+}
+
+/* Responsive para las cards de perfiles */
+@media (max-width: 768px) {
+    .profiles-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .profile-header {
+        padding: 15px 20px;
+    }
+    
+    .profile-body {
+        padding: 20px;
+    }
+    
+    .profile-name {
+        font-size: 1.1rem;
+    }
+}
